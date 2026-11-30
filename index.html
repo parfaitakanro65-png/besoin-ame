@@ -7,16 +7,90 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .tab-active { border-bottom: 3px solid #047857; color: #047857; font-weight: 700; }
+
+    /* Animations de l'écran de démarrage */
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes progressFill {
+      0% { width: 0%; }
+      40% { width: 55%; }
+      80% { width: 88%; }
+      100% { width: 100%; }
+    }
+    .animate-logo { animation: logoFloat 2.4s ease-in-out infinite; }
+    .animate-fade-up-1 { animation: fadeSlideUp 0.55s ease-out forwards; }
+    .animate-fade-up-2 { opacity: 0; animation: fadeSlideUp 0.55s ease-out 0.18s forwards; }
+    .animate-fade-up-3 { opacity: 0; animation: fadeSlideUp 0.55s ease-out 0.35s forwards; }
+    .animate-progress { animation: progressFill 2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
     @media print {
-      .no-print { display: none !important; }
+      .no-print, #splash-screen { display: none !important; }
       body { background: white !important; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- ÉCRAN DE DÉMARRAGE ANIMÉ (SPLASH SCREEN)                            -->
+  <!-- =================================================================== -->
+  <div id="splash-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white flex flex-col items-center justify-center p-6 transition-all duration-500">
+    <!-- Cercles décoratifs d'arrière-plan -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl absolute -top-16 -left-16"></div>
+      <div class="w-80 h-80 rounded-full bg-amber-400/10 blur-3xl absolute -bottom-20 -right-16"></div>
+    </div>
+
+    <div class="relative z-10 max-w-md w-full text-center flex flex-col items-center">
+      <!-- Icône animée -->
+      <div class="animate-logo w-20 h-20 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl mb-5">
+        <i class="fa-solid fa-chalkboard-user text-4xl text-amber-300"></i>
+      </div>
+
+      <!-- Badge Département -->
+      <div class="animate-fade-up-1">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-amber-400 text-emerald-950 px-3 py-1 rounded-full shadow">
+          DDESTFP — Plateau
+        </span>
+      </div>
+
+      <!-- Titre Principal -->
+      <h1 class="animate-fade-up-2 text-2xl sm:text-3xl font-black tracking-tight mt-3">
+        BESOINS EN ENSEIGNANTS
+      </h1>
+      <p class="animate-fade-up-2 text-xs sm:text-sm text-emerald-200 mt-1.5">
+        Collecte synchronisée des heures non couvertes & dotation AME (Base : 24h)
+      </p>
+
+      <!-- Barre de progression -->
+      <div class="animate-fade-up-3 w-full max-w-xs mt-7">
+        <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-amber-300 to-emerald-400 rounded-full animate-progress"></div>
+        </div>
+        <p class="text-[11px] text-emerald-300 mt-2.5 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i> Initialisation de la base synchronisée...
+        </p>
+      </div>
+
+      <!-- Bouton pour passer immédiatement -->
+      <button type="button" onclick="dismissSplash()" class="animate-fade-up-3 mt-6 text-xs text-white/70 hover:text-white underline underline-offset-4 transition">
+        Accéder directement →
+      </button>
+    </div>
+
+    <div class="absolute bottom-5 text-[11px] text-emerald-300/70">
+      Conçu par Parfait AKANRO - 0196322089
+    </div>
+  </div>
 
   <!-- =================================================================== -->
   <!-- CONFIGURATION FIREBASE (PROJET : besoin-ame-plateau)                -->
@@ -293,6 +367,17 @@
   </footer>
 
   <script>
+    // Gestion de la fermeture de l'écran de démarrage animé
+    function dismissSplash() {
+      const splash = document.getElementById("splash-screen");
+      if (!splash || splash.dataset.dismissed === "true") return;
+      splash.dataset.dismissed = "true";
+      splash.classList.add("opacity-0", "scale-105", "pointer-events-none");
+      setTimeout(() => {
+        splash.style.display = "none";
+      }, 500);
+    }
+
     const ADMIN_CODE = "ADMIN2026";
 
     const DISCIPLINES = [
@@ -309,595 +394,4 @@
       { commune: "ADJA-OUERE", etablissement: "CEG IGBO-IROKO" },
       { commune: "ADJA-OUERE", etablissement: "CEG ABADAGO" },
       { commune: "ADJA-OUERE", etablissement: "CEG OLOGO" },
-      { commune: "ADJA-OUERE", etablissement: "CEG1 Ikpinlè" },
-      { commune: "ADJA-OUERE", etablissement: "CEG2 IKPINLE" },
-
-      { commune: "IFANGNI", etablissement: "CEG Ifangni" },
-      { commune: "IFANGNI", etablissement: "CEG ITA-SOUMBA" },
-      { commune: "IFANGNI", etablissement: "CEG HOUMBO" },
-      { commune: "IFANGNI", etablissement: "CEG KITIGBO" },
-      { commune: "IFANGNI", etablissement: "CEG Igolo" },
-      { commune: "IFANGNI", etablissement: "CEG DAAGBE" },
-      { commune: "IFANGNI", etablissement: "Ceg Gblogblo" },
-      { commune: "IFANGNI", etablissement: "CEG Ko-Koumolou" },
-      { commune: "IFANGNI", etablissement: "CEG Akadja" },
-      { commune: "IFANGNI", etablissement: "CEG Tchaada" },
-      { commune: "IFANGNI", etablissement: "CEG ZIAN" },
-      { commune: "IFANGNI", etablissement: "CEG BANIGBE - LOKOSSA" },
-      { commune: "IFANGNI", etablissement: "CEG Banigbégare" },
-      { commune: "IFANGNI", etablissement: "CEG DOOKE" },
-
-      { commune: "KETOU", etablissement: "CEG EFFEHOUTE" },
-      { commune: "KETOU", etablissement: "CEG 2 KPANKOU" },
-      { commune: "KETOU", etablissement: "CEG Illèchin-obatèdo" },
-      { commune: "KETOU", etablissement: "CEG Illikimou" },
-      { commune: "KETOU", etablissement: "CEG IWOYE" },
-      { commune: "KETOU", etablissement: "CEG Idigny" },
-      { commune: "KETOU", etablissement: "CEG Illara - Kanga" },
-      { commune: "KETOU", etablissement: "CEG ILLADJI" },
-      { commune: "KETOU", etablissement: "CEG Omou" },
-      { commune: "KETOU", etablissement: "CEG Adakplamè" },
-      { commune: "KETOU", etablissement: "CEG1 Kétou" },
-      { commune: "KETOU", etablissement: "CEG OKPOMETA" },
-      { commune: "KETOU", etablissement: "CEG Odomèta" },
-      { commune: "KETOU", etablissement: "CEG EWE" },
-      { commune: "KETOU", etablissement: "CEG 2 Kétou" },
-      { commune: "KETOU", etablissement: "CEG 3 Kétou" },
-      { commune: "KETOU", etablissement: "CEG 1 Kpankou" },
-
-      { commune: "POBE", etablissement: "CEG Igana" },
-      { commune: "POBE", etablissement: "CEG Issaba" },
-      { commune: "POBE", etablissement: "CEG 2 Pobè" },
-      { commune: "POBE", etablissement: "CEG1 Pobè" },
-      { commune: "POBE", etablissement: "CEG Igbo-ocho" },
-      { commune: "POBE", etablissement: "CEG ONIGBOLO" },
-      { commune: "POBE", etablissement: "CEG Towé" },
-      { commune: "POBE", etablissement: "CEG Ibéré-Okéïta" },
-      { commune: "POBE", etablissement: "CEG3 Pobè (Akouho)" },
-
-      { commune: "SAKETE", etablissement: "CEG IGBA" },
-      { commune: "SAKETE", etablissement: "CEG1 SAKETE" },
-      { commune: "SAKETE", etablissement: "CEG ASSA-IDIOCHE" },
-      { commune: "SAKETE", etablissement: "CEG IREDE" },
-      { commune: "SAKETE", etablissement: "CEG 2 SAKETE" },
-      { commune: "SAKETE", etablissement: "CEG Ita-Djèbou" },
-      { commune: "SAKETE", etablissement: "CEG Yoko" },
-      { commune: "SAKETE", etablissement: "CEG Takon" },
-      { commune: "SAKETE", etablissement: "CEG Gbagla Yovogbédji" },
-      { commune: "SAKETE", etablissement: "CEG SAHORO" },
-      { commune: "SAKETE", etablissement: "CEG Aguidi" },
-      { commune: "SAKETE", etablissement: "CEG DJOHOUN KOLE" }
-    ];
-
-    const COMMUNES = ["ADJA-OUERE", "IFANGNI", "KETOU", "POBE", "SAKETE"];
-    const LOCAL_STORAGE_KEY = "besoins_enseignants_sync_v2";
-    let appData = {};
-
-    function slugifyId(commune, etab) {
-      return `${commune}__${etab}`
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9]/g, "_")
-        .toUpperCase();
-    }
-
-    window.updateSyncBadge = function(state, text) {
-      const badge = document.getElementById("sync-status-badge");
-      if (!badge) return;
-      const dotColor = state === "online" ? "bg-emerald-400" : state === "error" ? "bg-red-400" : "bg-amber-400";
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> ${text}`;
-    };
-
-    window.initCloudSync = function() {
-      if (!window.cloudReady) return;
-      const { onSnapshot, collection } = window.firestoreFns;
-      window.updateSyncBadge("online", "Synchronisé en direct (Cloud)");
-
-      onSnapshot(collection(window.db, "besoins_etablissements"), (snapshot) => {
-        snapshot.forEach((docSnap) => {
-          appData[docSnap.id] = docSnap.data();
-        });
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
-        onEtablissementChange(false);
-        renderAllTables();
-      }, (error) => {
-        console.error("Erreur écoute Firestore :", error);
-        window.updateSyncBadge("error", "Hors-ligne (Vérifiez règles Firestore)");
-      });
-    };
-
-    function init() {
-      try {
-        const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (cached) appData = JSON.parse(cached);
-      } catch (e) {}
-
-      const selCommune = document.getElementById("select-commune");
-      selCommune.innerHTML = COMMUNES.map(c => `<option value="${c}">${c}</option>`).join("");
-
-      const grid = document.getElementById("disciplines-inputs-grid");
-      grid.innerHTML = DISCIPLINES.map(disc => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 focus-within:border-emerald-600 focus-within:bg-emerald-50/30 transition">
-          <label for="input-${disc}" class="block text-xs font-extrabold tracking-wide text-slate-800 mb-1">${disc}</label>
-          <input
-            type="number"
-            inputmode="numeric"
-            id="input-${disc}"
-            min="0"
-            max="500"
-            step="1"
-            value="0"
-            onfocus="if(this.value==='0') this.value='';"
-            onblur="if(this.value==='') this.value='0'; updateLiveFormTotal();"
-            oninput="updateLiveFormTotal()"
-            class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-base font-extrabold text-emerald-900 focus:ring-2 focus:ring-emerald-600 outline-none"
-          />
-          <span class="block text-[10px] text-slate-400 mt-1">Heures non couvertes</span>
-        </div>
-      `).join("");
-
-      onCommuneChange();
-      renderAllTables();
-    }
-
-    function onCommuneChange() {
-      const commune = document.getElementById("select-commune").value;
-      const etabs = REFERENTIEL.filter(r => r.commune === commune);
-      const selEtab = document.getElementById("select-etablissement");
-      selEtab.innerHTML = etabs.map(e => `<option value="${e.etablissement}">${e.etablissement}</option>`).join("");
-      onEtablissementChange(true);
-    }
-
-    function onEtablissementChange(overwriteInputs = true) {
-      const commune = document.getElementById("select-commune").value;
-      const etab = document.getElementById("select-etablissement").value;
-      const docId = slugifyId(commune, etab);
-      const record = appData[docId];
-
-      document.getElementById("badge-commune").textContent = commune;
-      document.getElementById("form-etablissement-title").textContent = etab;
-
-      const statusEl = document.getElementById("etab-last-sync");
-      if (record) {
-        statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span class="text-emerald-800 font-semibold">Déjà renseigné${record.signataire ? ' par ' + record.signataire : ''}${record.updatedAtText ? ' (' + record.updatedAtText + ')' : ''}.</span>`;
-      } else {
-        statusEl.innerHTML = `<i class="fa-regular fa-clock text-slate-400"></i> <span>Aucune donnée transmise pour ce CEG.</span>`;
-      }
-
-      if (overwriteInputs) {
-        DISCIPLINES.forEach(disc => {
-          document.getElementById(`input-${disc}`).value = record && record.heures ? (record.heures[disc] || 0) : 0;
-        });
-        document.getElementById("input-signataire").value = record && record.signataire ? record.signataire : "";
-        updateLiveFormTotal();
-      }
-    }
-
-    function updateLiveFormTotal() {
-      let sum = 0;
-      DISCIPLINES.forEach(disc => {
-        const val = parseFloat(document.getElementById(`input-${disc}`).value) || 0;
-        sum += Math.max(0, val);
-      });
-      document.getElementById("form-total-heures").textContent = sum;
-    }
-
-    function resetCurrentForm() {
-      DISCIPLINES.forEach(disc => document.getElementById(`input-${disc}`).value = 0);
-      updateLiveFormTotal();
-    }
-
-    async function saveEtablissementData(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btn-submit-form");
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...`;
-
-      const commune = document.getElementById("select-commune").value;
-      const etab = document.getElementById("select-etablissement").value;
-      const signataire = document.getElementById("input-signataire").value.trim();
-      const docId = slugifyId(commune, etab);
-
-      const heures = {};
-      DISCIPLINES.forEach(disc => {
-        heures[disc] = Math.max(0, parseFloat(document.getElementById(`input-${disc}`).value) || 0);
-      });
-
-      const nowStr = new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-      const payload = {
-        commune,
-        etablissement: etab,
-        heures,
-        signataire,
-        updatedAtText: nowStr
-      };
-
-      appData[docId] = payload;
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
-
-      try {
-        if (window.cloudReady) {
-          const { doc, setDoc, serverTimestamp } = window.firestoreFns;
-          await setDoc(doc(window.db, "besoins_etablissements", docId), {
-            ...payload,
-            serverUpdatedAt: serverTimestamp()
-          });
-          showToast(`Données envoyées et synchronisées pour ${etab} !`);
-        } else {
-          showToast(`Enregistré localement pour ${etab}.`);
-        }
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur Firestore : vérifiez les règles de sécurité de la base.");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Envoyer et Synchroniser les données`;
-        onEtablissementChange(false);
-        renderAllTables();
-      }
-    }
-
-    function promptAdminAccess() {
-      const code = prompt("Entrez le code Administrateur pour accéder à la compilation :");
-      if (code === null) return;
-      if (code.trim().toUpperCase() === ADMIN_CODE) {
-        document.getElementById("btn-admin-unlock").classList.add("hidden");
-        document.getElementById("admin-actions").classList.remove("hidden");
-        document.getElementById("admin-nav").classList.remove("hidden");
-        switchTab("communes");
-        showToast("Mode Compilation Administrateur déverrouillé !");
-      } else {
-        alert("Code administrateur incorrect.");
-      }
-    }
-
-    function copyShareLink() {
-      const url = window.location.href;
-      navigator.clipboard.writeText(url).then(() => {
-        showToast("Lien copié ! Collez-le dans WhatsApp pour les Chefs d'établissement.");
-      });
-    }
-
-    function computeAME(heures) {
-      if (heures <= 0) return 0;
-      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
-      const mode = document.getElementById("arrondi-ame").value;
-      const ratio = heures / quota;
-      if (mode === "ceil") return Math.ceil(ratio);
-      if (mode === "round") return Math.round(ratio);
-      return Math.floor(ratio);
-    }
-
-    function getCommuneAggregates() {
-      const matrix = {};
-      COMMUNES.forEach(c => {
-        matrix[c] = {};
-        DISCIPLINES.forEach(d => matrix[c][d] = 0);
-      });
-
-      REFERENTIEL.forEach(({ commune, etablissement }) => {
-        const rec = appData[slugifyId(commune, etablissement)];
-        if (rec && rec.heures) {
-          DISCIPLINES.forEach(d => {
-            matrix[commune][d] += Number(rec.heures[d]) || 0;
-          });
-        }
-      });
-      return matrix;
-    }
-
-    function renderAllTables() {
-      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
-      document.getElementById("badge-quota-info").textContent = `Base : ${quota}h / AME`;
-      const matrix = getCommuneAggregates();
-
-      let headHtml = `
-        <thead class="bg-slate-800 text-white uppercase text-[11px]">
-          <tr>
-            <th class="py-3 px-3 sticky left-0 bg-slate-800 z-10">Commune</th>
-            ${DISCIPLINES.map(d => `<th class="py-3 px-2 text-center">${d}</th>`).join("")}
-            <th class="py-3 px-3 text-right bg-slate-900 text-amber-300">TOTAL HEURES</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200">
-      `;
-
-      const colTotalsHeures = {};
-      DISCIPLINES.forEach(d => colTotalsHeures[d] = 0);
-      let grandTotalHeures = 0;
-
-      COMMUNES.forEach(commune => {
-        let rowSum = 0;
-        const cells = DISCIPLINES.map(d => {
-          const val = matrix[commune][d];
-          rowSum += val;
-          colTotalsHeures[d] += val;
-          return `<td class="py-2.5 px-2 text-center ${val > 0 ? 'text-slate-900 font-bold' : 'text-slate-300'}">${val}</td>`;
-        }).join("");
-        grandTotalHeures += rowSum;
-
-        headHtml += `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-extrabold text-slate-800 sticky left-0 bg-white">${commune}</td>
-            ${cells}
-            <td class="py-2.5 px-3 text-right font-extrabold text-emerald-800 bg-emerald-50/60">${rowSum} h</td>
-          </tr>
-        `;
-      });
-
-      headHtml += `
-        </tbody>
-        <tfoot class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
-          <tr>
-            <td class="py-3 px-3 sticky left-0 bg-slate-100">TOTAL DÉPARTEMENT</td>
-            ${DISCIPLINES.map(d => `<td class="py-3 px-2 text-center text-emerald-900">${colTotalsHeures[d]}</td>`).join("")}
-            <td class="py-3 px-3 text-right text-amber-700 bg-amber-100/70 text-sm">${grandTotalHeures} h</td>
-          </tr>
-        </tfoot>
-      `;
-      document.getElementById("table-communes-heures").innerHTML = headHtml;
-
-      let ameHtml = `
-        <thead class="bg-emerald-900 text-white uppercase text-[11px]">
-          <tr>
-            <th class="py-3 px-3 sticky left-0 bg-emerald-900 z-10">Commune</th>
-            ${DISCIPLINES.map(d => `<th class="py-3 px-2 text-center">${d}</th>`).join("")}
-            <th class="py-3 px-3 text-right bg-emerald-950 text-amber-300">TOTAL AME</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-emerald-100">
-      `;
-
-      const colTotalsAME = {};
-      DISCIPLINES.forEach(d => colTotalsAME[d] = 0);
-      let grandTotalAME = 0;
-
-      COMMUNES.forEach(commune => {
-        let rowAmeSum = 0;
-        const cells = DISCIPLINES.map(d => {
-          const heures = matrix[commune][d];
-          const ame = computeAME(heures);
-          rowAmeSum += ame;
-          colTotalsAME[d] += ame;
-          return `
-            <td class="py-2.5 px-2 text-center">
-              ${ame > 0
-                ? `<span class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-extrabold">${ame}</span>`
-                : `<span class="text-slate-300">0</span>`}
-            </td>
-          `;
-        }).join("");
-        grandTotalAME += rowAmeSum;
-
-        ameHtml += `
-          <tr class="hover:bg-emerald-50/40">
-            <td class="py-2.5 px-3 font-extrabold text-emerald-950 sticky left-0 bg-white">${commune}</td>
-            ${cells}
-            <td class="py-2.5 px-3 text-right font-black text-emerald-900 bg-emerald-100/60 text-sm">${rowAmeSum} AME</td>
-          </tr>
-        `;
-      });
-
-      ameHtml += `
-        </tbody>
-        <tfoot class="bg-emerald-950 text-white font-extrabold">
-          <tr>
-            <td class="py-3 px-3 sticky left-0 bg-emerald-950">TOTAL AME REQUIS</td>
-            ${DISCIPLINES.map(d => `<td class="py-3 px-2 text-center text-amber-300">${colTotalsAME[d]}</td>`).join("")}
-            <td class="py-3 px-3 text-right text-amber-300 text-sm">${grandTotalAME} AME</td>
-          </tr>
-        </tfoot>
-      `;
-      document.getElementById("table-communes-ame").innerHTML = ameHtml;
-
-      renderEtablissementsTable();
-      renderDashboard(grandTotalHeures, grandTotalAME, colTotalsAME, matrix);
-    }
-
-    function renderEtablissementsTable() {
-      const filterCommune = document.getElementById("filter-commune-table").value;
-      const search = document.getElementById("search-ceg").value.toLowerCase().trim();
-
-      const filtered = REFERENTIEL.filter(item => {
-        const matchCommune = filterCommune === "ALL" || item.commune === filterCommune;
-        const matchText = item.etablissement.toLowerCase().includes(search) || item.commune.toLowerCase().includes(search);
-        return matchCommune && matchText;
-      });
-
-      let html = `
-        <thead class="bg-slate-800 text-white uppercase text-[11px] sticky top-0 z-20">
-          <tr>
-            <th class="py-3 px-3">Commune</th>
-            <th class="py-3 px-3">Établissement</th>
-            ${DISCIPLINES.map(d => `<th class="py-3 px-1.5 text-center">${d}</th>`).join("")}
-            <th class="py-3 px-3 text-right bg-slate-900 text-amber-300">Total</th>
-            <th class="py-3 px-3">Signataire</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200">
-      `;
-
-      filtered.forEach(item => {
-        const rec = appData[slugifyId(item.commune, item.etablissement)];
-        const h = rec && rec.heures ? rec.heures : {};
-        const total = DISCIPLINES.reduce((s, d) => s + (Number(h[d]) || 0), 0);
-
-        html += `
-          <tr class="hover:bg-slate-50 ${rec ? '' : 'bg-slate-50/40'}">
-            <td class="py-2 px-3 font-bold text-slate-600 whitespace-nowrap">${item.commune}</td>
-            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
-              ${item.etablissement}
-              ${rec
-                ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Reçu</span>'
-                : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">En attente</span>'}
-            </td>
-            ${DISCIPLINES.map(d => {
-              const v = Number(h[d]) || 0;
-              return `<td class="py-2 px-1.5 text-center ${v > 0 ? 'font-bold text-slate-900' : 'text-slate-300'}">${v}</td>`;
-            }).join("")}
-            <td class="py-2 px-3 text-right font-extrabold ${total > 0 ? 'text-emerald-700' : 'text-slate-400'}">${total} h</td>
-            <td class="py-2 px-3 text-[11px] text-slate-500 whitespace-nowrap">${rec && rec.signataire ? rec.signataire : '-'}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody>`;
-      document.getElementById("table-etablissements-detail").innerHTML = html;
-    }
-
-    function renderDashboard(totalHeures, totalAME, colTotalsAME, matrix) {
-      const nbSaisis = REFERENTIEL.filter(r => appData[slugifyId(r.commune, r.etablissement)]).length;
-      const tauxSaisie = Math.round((nbSaisis / REFERENTIEL.length) * 100);
-
-      let topDisc = "Aucune";
-      let maxAme = 0;
-      DISCIPLINES.forEach(d => {
-        if (colTotalsAME[d] > maxAme) {
-          maxAme = colTotalsAME[d];
-          topDisc = d;
-        }
-      });
-
-      document.getElementById("dashboard-kpis").innerHTML = `
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-          <p class="text-xs font-bold uppercase text-slate-400">Heures Non Couvertes</p>
-          <p class="text-3xl font-black text-slate-900 mt-1">${totalHeures} <span class="text-sm font-bold text-slate-500">h</span></p>
-          <p class="text-xs text-emerald-700 font-medium mt-2">Cumul synchronisé</p>
-        </div>
-        <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow-sm">
-          <p class="text-xs font-bold uppercase text-emerald-300">Besoin Total en AME</p>
-          <p class="text-3xl font-black text-amber-300 mt-1">${totalAME} <span class="text-sm font-bold text-white">AME</span></p>
-          <p class="text-xs text-emerald-200 mt-2">Base : 24 heures / AME</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-          <p class="text-xs font-bold uppercase text-slate-400">Remontées Terrains</p>
-          <p class="text-3xl font-black text-slate-900 mt-1">${nbSaisis} <span class="text-sm font-bold text-slate-500">/ 62 CEG</span></p>
-          <p class="text-xs text-slate-500 mt-2">Taux de participation : <strong>${tauxSaisie}%</strong></p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-          <p class="text-xs font-bold uppercase text-slate-400">Discipline Prioritaire</p>
-          <p class="text-3xl font-black text-amber-600 mt-1">${topDisc}</p>
-          <p class="text-xs text-slate-500 mt-2">${maxAme} AME nécessaires</p>
-        </div>
-      `;
-
-      const sortedDisc = [...DISCIPLINES].sort((a, b) => colTotalsAME[b] - colTotalsAME[a]);
-      const peakAme = Math.max(1, colTotalsAME[sortedDisc[0]]);
-
-      document.getElementById("chart-disciplines").innerHTML = sortedDisc.map(d => {
-        const val = colTotalsAME[d];
-        const w = Math.round((val / peakAme) * 100);
-        return `
-          <div>
-            <div class="flex justify-between text-xs font-bold mb-1">
-              <span class="text-slate-700">${d}</span>
-              <span class="text-emerald-800">${val} AME</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-              <div class="bg-emerald-600 h-2.5 rounded-full" style="width: ${w}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("chart-communes").innerHTML = COMMUNES.map(c => {
-        const cHeures = DISCIPLINES.reduce((s, d) => s + matrix[c][d], 0);
-        const cAme = DISCIPLINES.reduce((s, d) => s + computeAME(matrix[c][d]), 0);
-        const totalCeg = REFERENTIEL.filter(r => r.commune === c).length;
-        const doneCeg = REFERENTIEL.filter(r => r.commune === c && appData[slugifyId(c, r.etablissement)]).length;
-
-        return `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm">${c}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">${doneCeg}/${totalCeg} CEG transmis • <strong>${cHeures} heures</strong></p>
-            </div>
-            <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-black text-sm">${cAme} AME</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
-      document.querySelectorAll(".tab-btn").forEach(el => {
-        el.classList.remove("tab-active");
-        el.classList.add("font-medium");
-      });
-      document.getElementById(`view-${tabName}`).classList.remove("hidden");
-      const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.add("tab-active");
-      activeBtn.classList.remove("font-medium");
-      if (tabName !== "saisie") renderAllTables();
-    }
-
-    function exportCSV() {
-      const matrix = getCommuneAggregates();
-      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
-      let csv = "\uFEFF";
-
-      csv += "BESOINS EN AME PAR COMMUNE ET PAR DISCIPLINE (BASE " + quota + "H / AME)\n";
-      csv += ["COMMUNE", ...DISCIPLINES, "TOTAL AME"].join(";") + "\n";
-      COMMUNES.forEach(c => {
-        let sumAme = 0;
-        const row = DISCIPLINES.map(d => {
-          const ame = computeAME(matrix[c][d]);
-          sumAme += ame;
-          return ame;
-        });
-        csv += [c, ...row, sumAme].join(";") + "\n";
-      });
-
-      csv += "\nTOTAL DES HEURES NON COUVERTES PAR COMMUNE\n";
-      csv += ["COMMUNE", ...DISCIPLINES, "TOTAL HEURES"].join(";") + "\n";
-      COMMUNES.forEach(c => {
-        let sumH = 0;
-        const row = DISCIPLINES.map(d => {
-          const h = matrix[c][d];
-          sumH += h;
-          return h;
-        });
-        csv += [c, ...row, sumH].join(";") + "\n";
-      });
-
-      csv += "\nDETAIL PAR ETABLISSEMENT\n";
-      csv += ["COMMUNE", "ETABLISSEMENT", ...DISCIPLINES, "TOTAL HEURES", "SIGNATAIRE", "DATE"].join(";") + "\n";
-      REFERENTIEL.forEach(item => {
-        const rec = appData[slugifyId(item.commune, item.etablissement)];
-        const h = rec && rec.heures ? rec.heures : {};
-        let sum = 0;
-        const vals = DISCIPLINES.map(d => {
-          const v = Number(h[d]) || 0;
-          sum += v;
-          return v;
-        });
-        csv += [
-          item.commune,
-          `"${item.etablissement}"`,
-          ...vals,
-          sum,
-          `"${rec && rec.signataire ? rec.signataire : 'En attente'}"`,
-          `"${rec && rec.updatedAtText ? rec.updatedAtText : '-'}"`
-        ].join(";") + "\n";
-      });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Compilation_Besoins_AME_24h_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Fichier Excel (CSV) téléchargé !");
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-msg").textContent = msg;
-      toast.classList.remove("translate-y-24", "opacity-0");
-      setTimeout(() => toast.classList.add("translate-y-24", "opacity-0"), 3500);
-    }
-
-    window.addEventListener("DOMContentLoaded", init);
-  </script>
-</body>
-</html>
+      { commune: "ADJA-OUERE", etablissement: "
