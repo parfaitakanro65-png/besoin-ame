@@ -11,7 +11,6 @@
     body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .tab-active { border-bottom: 3px solid #047857; color: #047857; font-weight: 700; }
 
-    /* Animations de l'écran de démarrage */
     @keyframes logoFloat {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-6px) scale(1.03); }
@@ -31,12 +30,26 @@
     .animate-fade-up-2 { opacity: 0; animation: fadeSlideUp 0.55s ease-out 0.18s forwards; }
     .animate-fade-up-3 { opacity: 0; animation: fadeSlideUp 0.55s ease-out 0.35s forwards; }
     .animate-progress { animation: progressFill 2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .reveal-form { animation: fadeSlideUp 0.35s ease-out forwards; }
 
     @media print {
       .no-print, #splash-screen { display: none !important; }
       body { background: white !important; }
     }
   </style>
+  <script>
+    window.dismissSplash = function() {
+      const splash = document.getElementById("splash-screen");
+      if (!splash || splash.dataset.dismissed === "true") return;
+      splash.dataset.dismissed = "true";
+      splash.style.opacity = "0";
+      splash.style.transform = "scale(1.04)";
+      splash.style.pointerEvents = "none";
+      setTimeout(() => {
+        splash.style.display = "none";
+      }, 450);
+    };
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
@@ -44,26 +57,22 @@
   <!-- ÉCRAN DE DÉMARRAGE ANIMÉ (SPLASH SCREEN)                            -->
   <!-- =================================================================== -->
   <div id="splash-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white flex flex-col items-center justify-center p-6 transition-all duration-500">
-    <!-- Cercles décoratifs d'arrière-plan -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
       <div class="w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl absolute -top-16 -left-16"></div>
       <div class="w-80 h-80 rounded-full bg-amber-400/10 blur-3xl absolute -bottom-20 -right-16"></div>
     </div>
 
-    <div class="relative z-10 max-w-md w-full text-center flex flex-col items-center">
-      <!-- Icône animée -->
+    <div class="relative z-20 max-w-md w-full text-center flex flex-col items-center">
       <div class="animate-logo w-20 h-20 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl mb-5">
         <i class="fa-solid fa-chalkboard-user text-4xl text-amber-300"></i>
       </div>
 
-      <!-- Badge Département -->
       <div class="animate-fade-up-1">
         <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-amber-400 text-emerald-950 px-3 py-1 rounded-full shadow">
           DDESTFP — Plateau
         </span>
       </div>
 
-      <!-- Titre Principal -->
       <h1 class="animate-fade-up-2 text-2xl sm:text-3xl font-black tracking-tight mt-3">
         BESOINS EN ENSEIGNANTS
       </h1>
@@ -71,8 +80,7 @@
         Collecte synchronisée des heures non couvertes & dotation AME (Base : 24h)
       </p>
 
-      <!-- Barre de progression -->
-      <div class="animate-fade-up-3 w-full max-w-xs mt-7">
+      <div class="animate-fade-up-3 w-full max-w-xs mt-7 pointer-events-none">
         <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
           <div class="h-full bg-gradient-to-r from-amber-300 to-emerald-400 rounded-full animate-progress"></div>
         </div>
@@ -81,47 +89,15 @@
         </p>
       </div>
 
-      <!-- Bouton pour passer immédiatement -->
-      <button type="button" onclick="dismissSplash()" class="animate-fade-up-3 mt-6 text-xs text-white/70 hover:text-white underline underline-offset-4 transition">
+      <button type="button" onclick="window.dismissSplash()" class="relative z-30 mt-7 px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 border border-white/30 text-xs font-bold text-white shadow-lg cursor-pointer transition">
         Accéder directement →
       </button>
     </div>
 
-    <div class="absolute bottom-5 text-[11px] text-emerald-300/70">
+    <div class="absolute bottom-5 text-[11px] text-emerald-300/70 pointer-events-none">
       Conçu par Parfait AKANRO - 0196322089
     </div>
   </div>
-
-  <!-- =================================================================== -->
-  <!-- CONFIGURATION FIREBASE (PROJET : besoin-ame-plateau)                -->
-  <!-- =================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBjPYyH0HG14NVBwbUqir0kKuun74mfuC0",
-      authDomain: "besoin-ame-plateau.firebaseapp.com",
-      projectId: "besoin-ame-plateau",
-      storageBucket: "besoin-ame-plateau.firebasestorage.app",
-      messagingSenderId: "612392390976",
-      appId: "1:612392390976:web:362805d2d9f14d9946aaa5"
-    };
-
-    window.cloudReady = false;
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      window.db = db;
-      window.firestoreFns = { doc, setDoc, onSnapshot, collection, serverTimestamp };
-      window.cloudReady = true;
-      window.initCloudSync();
-    } catch (err) {
-      console.error("Erreur d'initialisation Firebase :", err);
-      window.updateSyncBadge("error", "Erreur de connexion Cloud");
-    }
-  </script>
 
   <!-- En-tête Institutionnel -->
   <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg no-print">
@@ -145,14 +121,14 @@
 
         <!-- Boutons Administrateur -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-admin-unlock" onclick="promptAdminAccess()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl border border-white/25 transition flex items-center gap-1.5">
+          <button id="btn-admin-unlock" onclick="window.promptAdminAccess()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl border border-white/25 transition flex items-center gap-1.5">
             <i class="fa-solid fa-lock text-amber-300"></i> Espace Compilation (Admin)
           </button>
           <div id="admin-actions" class="hidden flex flex-wrap items-center gap-2">
-            <button onclick="copyShareLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl border border-emerald-400 transition flex items-center gap-1.5">
+            <button onclick="window.copyShareLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl border border-emerald-400 transition flex items-center gap-1.5">
               <i class="fa-solid fa-share-nodes"></i> Copier lien Chefs d'Étab.
             </button>
-            <button onclick="exportCSV()" class="px-3 py-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
+            <button onclick="window.exportCSV()" class="px-3 py-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold rounded-xl shadow transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-excel"></i> Exporter Excel
             </button>
           </div>
@@ -163,16 +139,16 @@
     <!-- Barre d'onglets Administrateur -->
     <nav id="admin-nav" class="hidden bg-white text-slate-600 border-b border-slate-200 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto">
-        <button onclick="switchTab('saisie')" id="tab-saisie" class="tab-btn tab-active px-4 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-2">
+        <button onclick="window.switchTab('saisie')" id="tab-saisie" class="tab-btn tab-active px-4 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-2">
           <i class="fa-solid fa-mobile-screen-button"></i> Fiche Chef d'Établissement
         </button>
-        <button onclick="switchTab('communes')" id="tab-communes" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
+        <button onclick="window.switchTab('communes')" id="tab-communes" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
           <i class="fa-solid fa-city"></i> Synthèse Communes & AME (24h)
         </button>
-        <button onclick="switchTab('etablissements')" id="tab-etablissements" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
+        <button onclick="window.switchTab('etablissements')" id="tab-etablissements" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
           <i class="fa-solid fa-school"></i> Suivi des 62 CEG
         </button>
-        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
+        <button onclick="window.switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium hover:text-emerald-700 whitespace-nowrap flex items-center gap-2">
           <i class="fa-solid fa-chart-pie"></i> Tableau de Bord
         </button>
       </div>
@@ -194,39 +170,63 @@
     <section id="view-saisie" class="tab-view space-y-5">
       <div class="max-w-3xl mx-auto space-y-5">
         
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-          <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white flex items-center justify-center text-xs font-extrabold">1</span>
+        <!-- ÉTAPE 1 : IDENTIFICATION OBLIGATOIRE -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+            <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Identifiez votre établissement</h2>
-              <p class="text-xs text-slate-500">Sélectionnez votre commune puis votre CEG dans la liste officielle.</p>
+              <h2 class="text-base font-extrabold text-slate-900">Identifiez votre commune et votre établissement</h2>
+              <p class="text-xs text-slate-500">Veuillez d'abord sélectionner votre commune puis votre CEG pour afficher la fiche de saisie.</p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Commune</label>
-              <select id="select-commune" onchange="onCommuneChange()" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-3 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+              <label for="select-commune" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Commune <span class="text-red-500">*</span>
+              </label>
+              <select id="select-commune" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-3 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none">
+                <option value="">-- Choisissez votre commune --</option>
+                <option value="ADJA-OUERE">ADJA-OUERE</option>
+                <option value="IFANGNI">IFANGNI</option>
+                <option value="KETOU">KETOU</option>
+                <option value="POBE">POBE</option>
+                <option value="SAKETE">SAKETE</option>
+              </select>
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Établissement (CEG)</label>
-              <select id="select-etablissement" onchange="onEtablissementChange()" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-3 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+              <label for="select-etablissement" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Établissement (CEG) <span class="text-red-500">*</span>
+              </label>
+              <select id="select-etablissement" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-3 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none">
+                <option value="">-- Sélectionnez d'abord la commune --</option>
+              </select>
             </div>
           </div>
 
-          <div id="etab-last-sync" class="mt-3 text-xs text-slate-500 flex items-center gap-1.5">
-            <i class="fa-regular fa-clock text-emerald-600"></i>
-            <span>Aucune saisie enregistrée pour cet établissement pour le moment.</span>
+          <div id="selection-prompt-box" class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-3 text-amber-900">
+            <i class="fa-solid fa-hand-pointer text-amber-600 text-lg shrink-0"></i>
+            <p id="selection-prompt-text" class="text-xs sm:text-sm font-medium">
+              Sélectionnez votre <strong>Commune</strong> et votre <strong>Établissement</strong> ci-dessus pour ouvrir les champs de saisie des heures non couvertes.
+            </p>
+          </div>
+
+          <div id="etab-last-sync" class="hidden mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
+            <div id="etab-sync-text" class="flex items-center gap-1.5"></div>
           </div>
         </div>
 
-        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+        <!-- ÉTAPE 2 : CHAMPS DE SAISIE -->
+        <div id="saisie-form-container" class="hidden bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-emerald-200 reveal-form">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
             <div>
-              <span id="badge-commune" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mb-1">ADJA-OUERE</span>
-              <h2 id="form-etablissement-title" class="text-xl font-extrabold text-slate-900">CEG Houédamè</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Saisissez le <strong>nombre d'heures non couvertes</strong> (0 si aucun besoin).</p>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white flex items-center justify-center text-[11px] font-extrabold">2</span>
+                <span id="badge-commune" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">COMMUNE</span>
+              </div>
+              <h2 id="form-etablissement-title" class="text-xl font-extrabold text-slate-900">Établissement</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Saisissez le <strong>nombre d'heures non couvertes</strong> par discipline (laissez 0 s'il n'y a pas de déficit).</p>
             </div>
             <div class="bg-amber-50 border border-amber-200 px-4 py-2.5 rounded-xl flex sm:block items-center justify-between sm:text-right shrink-0">
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Total Heures</span>
@@ -237,16 +237,18 @@
             </div>
           </div>
 
-          <form id="heures-form" onsubmit="saveEtablissementData(event)">
+          <form id="heures-form" onsubmit="window.saveEtablissementData(event)">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4" id="disciplines-inputs-grid"></div>
 
             <div class="mt-5 pt-4 border-t border-slate-100">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Nom & Prénoms du Chef d'Établissement / Téléphone (Validation)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                Nom & Prénoms du Chef d'Établissement / Téléphone <span class="text-red-500">*</span>
+              </label>
               <input type="text" id="input-signataire" required placeholder="Ex: M. KOUASSI Jean - 0197000000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-600 outline-none" />
             </div>
 
             <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <button type="button" onclick="resetCurrentForm()" class="px-4 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+              <button type="button" onclick="window.resetCurrentForm()" class="px-4 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-rotate-left"></i> Remettre à 0
               </button>
 
@@ -276,10 +278,10 @@
         <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <label for="quota-ame" class="text-xs font-bold text-slate-700">Quota / AME :</label>
           <div class="flex items-center gap-1.5">
-            <input type="number" id="quota-ame" value="24" min="1" max="40" onchange="renderAllTables()" class="w-16 text-center font-extrabold text-emerald-800 bg-white border border-slate-300 rounded-lg py-1.5 text-sm outline-none" />
+            <input type="number" id="quota-ame" value="24" min="1" max="40" onchange="window.renderAllTables()" class="w-16 text-center font-extrabold text-emerald-800 bg-white border border-slate-300 rounded-lg py-1.5 text-sm outline-none" />
             <span class="text-xs font-semibold text-slate-600">heures</span>
           </div>
-          <select id="arrondi-ame" onchange="renderAllTables()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none">
+          <select id="arrondi-ame" onchange="window.renderAllTables()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none">
             <option value="ceil">Arrondi supérieur (ex: 1,1 → 2 AME)</option>
             <option value="round">Arrondi standard (ex: 1,4 → 1 | 1,5 → 2)</option>
             <option value="floor">Entier strict (ex: 1,9 → 1 AME)</option>
@@ -319,7 +321,7 @@
           <p class="text-xs text-slate-500">Suivi en direct des établissements ayant transmis leurs heures non couvertes.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="filter-commune-table" onchange="renderEtablissementsTable()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none">
+          <select id="filter-commune-table" onchange="window.renderEtablissementsTable()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none">
             <option value="ALL">Toutes les communes (62 CEG)</option>
             <option value="ADJA-OUERE">ADJA-OUERE (10 CEG)</option>
             <option value="IFANGNI">IFANGNI (14 CEG)</option>
@@ -327,7 +329,7 @@
             <option value="POBE">POBE (9 CEG)</option>
             <option value="SAKETE">SAKETE (12 CEG)</option>
           </select>
-          <input type="text" id="search-ceg" oninput="renderEtablissementsTable()" placeholder="Rechercher un CEG..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-600" />
+          <input type="text" id="search-ceg" oninput="window.renderEtablissementsTable()" placeholder="Rechercher un CEG..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-600" />
         </div>
       </div>
 
@@ -366,18 +368,10 @@
     </div>
   </footer>
 
+  <!-- =================================================================== -->
+  <!-- LOGIQUE APPLICATIVE PRINCIPALE                                      -->
+  <!-- =================================================================== -->
   <script>
-    // Gestion de la fermeture de l'écran de démarrage animé
-    function dismissSplash() {
-      const splash = document.getElementById("splash-screen");
-      if (!splash || splash.dataset.dismissed === "true") return;
-      splash.dataset.dismissed = "true";
-      splash.classList.add("opacity-0", "scale-105", "pointer-events-none");
-      setTimeout(() => {
-        splash.style.display = "none";
-      }, 500);
-    }
-
     const ADMIN_CODE = "ADMIN2026";
 
     const DISCIPLINES = [
@@ -385,13 +379,729 @@
       "MATHS", "PCT", "SVT", "ECO", "EPS", "EFS"
     ];
 
-    const REFERENTIEL = [
-      { commune: "ADJA-OUERE", etablissement: "CEG Houédamè" },
-      { commune: "ADJA-OUERE", etablissement: "CEG Tatonnonkon" },
-      { commune: "ADJA-OUERE", etablissement: "CEG Massè Centre" },
-      { commune: "ADJA-OUERE", etablissement: "CEG AFFESSEDA" },
-      { commune: "ADJA-OUERE", etablissement: "CEG Adja - Ouèrè" },
-      { commune: "ADJA-OUERE", etablissement: "CEG IGBO-IROKO" },
-      { commune: "ADJA-OUERE", etablissement: "CEG ABADAGO" },
-      { commune: "ADJA-OUERE", etablissement: "CEG OLOGO" },
-      { commune: "ADJA-OUERE", etablissement: "
+    const ETABLISSEMENTS_PAR_COMMUNE = {
+      "ADJA-OUERE": [
+        "CEG Houédamè",
+        "CEG Tatonnonkon",
+        "CEG Massè Centre",
+        "CEG AFFESSEDA",
+        "CEG Adja - Ouèrè",
+        "CEG IGBO-IROKO",
+        "CEG ABADAGO",
+        "CEG OLOGO",
+        "CEG1 Ikpinlè",
+        "CEG2 IKPINLE"
+      ],
+      "IFANGNI": [
+        "CEG Ifangni",
+        "CEG ITA-SOUMBA",
+        "CEG HOUMBO",
+        "CEG KITIGBO",
+        "CEG Igolo",
+        "CEG DAAGBE",
+        "Ceg Gblogblo",
+        "CEG Ko-Koumolou",
+        "CEG Akadja",
+        "CEG Tchaada",
+        "CEG ZIAN",
+        "CEG BANIGBE - LOKOSSA",
+        "CEG Banigbégare",
+        "CEG DOOKE"
+      ],
+      "KETOU": [
+        "CEG EFFEHOUTE",
+        "CEG 2 KPANKOU",
+        "CEG Illèchin-obatèdo",
+        "CEG Illikimou",
+        "CEG IWOYE",
+        "CEG Idigny",
+        "CEG Illara - Kanga",
+        "CEG ILLADJI",
+        "CEG Omou",
+        "CEG Adakplamè",
+        "CEG1 Kétou",
+        "CEG OKPOMETA",
+        "CEG Odomèta",
+        "CEG EWE",
+        "CEG 2 Kétou",
+        "CEG 3 Kétou",
+        "CEG 1 Kpankou"
+      ],
+      "POBE": [
+        "CEG Igana",
+        "CEG Issaba",
+        "CEG 2 Pobè",
+        "CEG1 Pobè",
+        "CEG Igbo-ocho",
+        "CEG ONIGBOLO",
+        "CEG Towé",
+        "CEG Ibéré-Okéïta",
+        "CEG3 Pobè (Akouho)"
+      ],
+      "SAKETE": [
+        "CEG IGBA",
+        "CEG1 SAKETE",
+        "CEG ASSA-IDIOCHE",
+        "CEG IREDE",
+        "CEG 2 SAKETE",
+        "CEG Ita-Djèbou",
+        "CEG Yoko",
+        "CEG Takon",
+        "CEG Gbagla Yovogbédji",
+        "CEG SAHORO",
+        "CEG Aguidi",
+        "CEG DJOHOUN KOLE"
+      ]
+    };
+
+    const COMMUNES = ["ADJA-OUERE", "IFANGNI", "KETOU", "POBE", "SAKETE"];
+    const REFERENTIEL = [];
+    COMMUNES.forEach(c => {
+      ETABLISSEMENTS_PAR_COMMUNE[c].forEach(e => {
+        REFERENTIEL.push({ commune: c, etablissement: e });
+      });
+    });
+
+    const LOCAL_STORAGE_KEY = "besoins_enseignants_sync_v2";
+    window.appData = {};
+
+    window.slugifyId = function(commune, etab) {
+      return `${commune}__${etab}`
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]/g, "_")
+        .toUpperCase();
+    };
+
+    window.updateSyncBadge = function(state, text) {
+      const badge = document.getElementById("sync-status-badge");
+      if (!badge) return;
+      const dotColor = state === "online" ? "bg-emerald-400" : state === "error" ? "bg-red-400" : "bg-amber-400";
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> ${text}`;
+    };
+
+    window.onCommuneChange = function() {
+      const selCommune = document.getElementById("select-commune");
+      const selEtab = document.getElementById("select-etablissement");
+      const promptText = document.getElementById("selection-prompt-text");
+      if (!selCommune || !selEtab) return;
+
+      const commune = selCommune.value.trim();
+      selEtab.disabled = false;
+      selEtab.removeAttribute("disabled");
+
+      // Vider les anciennes options
+      selEtab.innerHTML = "";
+
+      if (!commune || !ETABLISSEMENTS_PAR_COMMUNE[commune]) {
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- Sélectionnez d'abord la commune --";
+        selEtab.appendChild(defaultOpt);
+        if (promptText) {
+          promptText.innerHTML = `Sélectionnez votre <strong>Commune</strong> et votre <strong>Établissement</strong> ci-dessus pour ouvrir les champs de saisie des heures non couvertes.`;
+        }
+        window.onEtablissementChange(true);
+        return;
+      }
+
+      const listeCeG = ETABLISSEMENTS_PAR_COMMUNE[commune];
+
+      const placeholderOpt = document.createElement("option");
+      placeholderOpt.value = "";
+      placeholderOpt.textContent = `-- Choisissez votre CEG (${listeCeG.length} établissements) --`;
+      selEtab.appendChild(placeholderOpt);
+
+      listeCeG.forEach(nomCeg => {
+        const opt = document.createElement("option");
+        opt.value = nomCeg;
+        opt.textContent = nomCeg;
+        selEtab.appendChild(opt);
+      });
+
+      // Mettre en évidence le sélecteur d'établissement désormais rempli
+      selEtab.classList.add("ring-2", "ring-emerald-500", "bg-emerald-50/40");
+      setTimeout(() => {
+        selEtab.classList.remove("ring-2", "ring-emerald-500", "bg-emerald-50/40");
+      }, 900);
+
+      if (promptText) {
+        promptText.innerHTML = `Commune <strong>${commune}</strong> sélectionnée (${listeCeG.length} CEG disponibles). Choisissez maintenant votre <strong>Établissement</strong> dans la liste à droite.`;
+      }
+
+      window.onEtablissementChange(true);
+    };
+
+    window.onEtablissementChange = function(overwriteInputs = true) {
+      const commune = document.getElementById("select-commune").value.trim();
+      const etab = document.getElementById("select-etablissement").value.trim();
+
+      const formContainer = document.getElementById("saisie-form-container");
+      const promptBox = document.getElementById("selection-prompt-box");
+      const lastSyncBox = document.getElementById("etab-last-sync");
+
+      if (!commune || !etab) {
+        formContainer.classList.add("hidden");
+        promptBox.classList.remove("hidden");
+        lastSyncBox.classList.add("hidden");
+        return;
+      }
+
+      promptBox.classList.add("hidden");
+      lastSyncBox.classList.remove("hidden");
+      formContainer.classList.remove("hidden");
+
+      const docId = window.slugifyId(commune, etab);
+      const record = window.appData[docId];
+
+      document.getElementById("badge-commune").textContent = commune;
+      document.getElementById("form-etablissement-title").textContent = etab;
+
+      const syncTextEl = document.getElementById("etab-sync-text");
+      if (record) {
+        syncTextEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span class="text-emerald-800 font-semibold">Déjà renseigné${record.signataire ? ' par ' + record.signataire : ''}${record.updatedAtText ? ' (' + record.updatedAtText + ')' : ''}.</span>`;
+      } else {
+        syncTextEl.innerHTML = `<i class="fa-regular fa-clock text-slate-400"></i> <span>Aucune donnée encore transmise pour <strong>${etab}</strong>.</span>`;
+      }
+
+      if (overwriteInputs) {
+        DISCIPLINES.forEach(disc => {
+          const inp = document.getElementById(`input-${disc}`);
+          if (inp) inp.value = record && record.heures ? (record.heures[disc] || 0) : 0;
+        });
+        document.getElementById("input-signataire").value = record && record.signataire ? record.signataire : "";
+        window.updateLiveFormTotal();
+      }
+    };
+
+    window.updateLiveFormTotal = function() {
+      let sum = 0;
+      DISCIPLINES.forEach(disc => {
+        const inp = document.getElementById(`input-${disc}`);
+        const val = inp ? (parseFloat(inp.value) || 0) : 0;
+        sum += Math.max(0, val);
+      });
+      document.getElementById("form-total-heures").textContent = sum;
+    };
+
+    window.resetCurrentForm = function() {
+      DISCIPLINES.forEach(disc => {
+        const inp = document.getElementById(`input-${disc}`);
+        if (inp) inp.value = 0;
+      });
+      window.updateLiveFormTotal();
+    };
+
+    window.saveEtablissementData = async function(e) {
+      e.preventDefault();
+      const commune = document.getElementById("select-commune").value.trim();
+      const etab = document.getElementById("select-etablissement").value.trim();
+
+      if (!commune || !etab) {
+        alert("Veuillez d'abord sélectionner votre commune et votre établissement.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-submit-form");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...`;
+
+      const signataire = document.getElementById("input-signataire").value.trim();
+      const docId = window.slugifyId(commune, etab);
+
+      const heures = {};
+      DISCIPLINES.forEach(disc => {
+        heures[disc] = Math.max(0, parseFloat(document.getElementById(`input-${disc}`).value) || 0);
+      });
+
+      const nowStr = new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      const payload = {
+        commune,
+        etablissement: etab,
+        heures,
+        signataire,
+        updatedAtText: nowStr
+      };
+
+      window.appData[docId] = payload;
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.appData));
+
+      try {
+        if (window.cloudReady && window.firestoreFns) {
+          const { doc, setDoc, serverTimestamp } = window.firestoreFns;
+          await setDoc(doc(window.db, "besoins_etablissements", docId), {
+            ...payload,
+            serverUpdatedAt: serverTimestamp()
+          });
+          window.showToast(`Données envoyées et synchronisées pour ${etab} !`);
+        } else {
+          window.showToast(`Enregistré localement pour ${etab}.`);
+        }
+      } catch (err) {
+        console.error(err);
+        window.showToast("Erreur Firestore : vérifiez les règles de sécurité de la base.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Envoyer et Synchroniser les données`;
+        window.onEtablissementChange(false);
+        window.renderAllTables();
+      }
+    };
+
+    window.promptAdminAccess = function() {
+      const code = prompt("Entrez le code Administrateur pour accéder à la compilation :");
+      if (code === null) return;
+      if (code.trim().toUpperCase() === ADMIN_CODE) {
+        document.getElementById("btn-admin-unlock").classList.add("hidden");
+        document.getElementById("admin-actions").classList.remove("hidden");
+        document.getElementById("admin-nav").classList.remove("hidden");
+        window.switchTab("communes");
+        window.showToast("Mode Compilation Administrateur déverrouillé !");
+      } else {
+        alert("Code administrateur incorrect.");
+      }
+    };
+
+    window.copyShareLink = function() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        window.showToast("Lien copié ! Collez-le dans WhatsApp pour les Chefs d'établissement.");
+      });
+    };
+
+    window.computeAME = function(heures) {
+      if (heures <= 0) return 0;
+      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
+      const mode = document.getElementById("arrondi-ame").value;
+      const ratio = heures / quota;
+      if (mode === "ceil") return Math.ceil(ratio);
+      if (mode === "round") return Math.round(ratio);
+      return Math.floor(ratio);
+    };
+
+    window.getCommuneAggregates = function() {
+      const matrix = {};
+      COMMUNES.forEach(c => {
+        matrix[c] = {};
+        DISCIPLINES.forEach(d => matrix[c][d] = 0);
+      });
+
+      REFERENTIEL.forEach(({ commune, etablissement }) => {
+        const rec = window.appData[window.slugifyId(commune, etablissement)];
+        if (rec && rec.heures) {
+          DISCIPLINES.forEach(d => {
+            matrix[commune][d] += Number(rec.heures[d]) || 0;
+          });
+        }
+      });
+      return matrix;
+    };
+
+    window.renderAllTables = function() {
+      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
+      document.getElementById("badge-quota-info").textContent = `Base : ${quota}h / AME`;
+      const matrix = window.getCommuneAggregates();
+
+      let headHtml = `
+        <thead class="bg-slate-800 text-white uppercase text-[11px]">
+          <tr>
+            <th class="py-3 px-3 sticky left-0 bg-slate-800 z-10">Commune</th>
+            ${DISCIPLINES.map(d => `<th class="py-3 px-2 text-center">${d}</th>`).join("")}
+            <th class="py-3 px-3 text-right bg-slate-900 text-amber-300">TOTAL HEURES</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+      `;
+
+      const colTotalsHeures = {};
+      DISCIPLINES.forEach(d => colTotalsHeures[d] = 0);
+      let grandTotalHeures = 0;
+
+      COMMUNES.forEach(commune => {
+        let rowSum = 0;
+        const cells = DISCIPLINES.map(d => {
+          const val = matrix[commune][d];
+          rowSum += val;
+          colTotalsHeures[d] += val;
+          return `<td class="py-2.5 px-2 text-center ${val > 0 ? 'text-slate-900 font-bold' : 'text-slate-300'}">${val}</td>`;
+        }).join("");
+        grandTotalHeures += rowSum;
+
+        headHtml += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-extrabold text-slate-800 sticky left-0 bg-white">${commune}</td>
+            ${cells}
+            <td class="py-2.5 px-3 text-right font-extrabold text-emerald-800 bg-emerald-50/60">${rowSum} h</td>
+          </tr>
+        `;
+      });
+
+      headHtml += `
+        </tbody>
+        <tfoot class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+          <tr>
+            <td class="py-3 px-3 sticky left-0 bg-slate-100">TOTAL DÉPARTEMENT</td>
+            ${DISCIPLINES.map(d => `<td class="py-3 px-2 text-center text-emerald-900">${colTotalsHeures[d]}</td>`).join("")}
+            <td class="py-3 px-3 text-right text-amber-700 bg-amber-100/70 text-sm">${grandTotalHeures} h</td>
+          </tr>
+        </tfoot>
+      `;
+      document.getElementById("table-communes-heures").innerHTML = headHtml;
+
+      let ameHtml = `
+        <thead class="bg-emerald-900 text-white uppercase text-[11px]">
+          <tr>
+            <th class="py-3 px-3 sticky left-0 bg-emerald-900 z-10">Commune</th>
+            ${DISCIPLINES.map(d => `<th class="py-3 px-2 text-center">${d}</th>`).join("")}
+            <th class="py-3 px-3 text-right bg-emerald-950 text-amber-300">TOTAL AME</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-emerald-100">
+      `;
+
+      const colTotalsAME = {};
+      DISCIPLINES.forEach(d => colTotalsAME[d] = 0);
+      let grandTotalAME = 0;
+
+      COMMUNES.forEach(commune => {
+        let rowAmeSum = 0;
+        const cells = DISCIPLINES.map(d => {
+          const heures = matrix[commune][d];
+          const ame = window.computeAME(heures);
+          rowAmeSum += ame;
+          colTotalsAME[d] += ame;
+          return `
+            <td class="py-2.5 px-2 text-center">
+              ${ame > 0
+                ? `<span class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-extrabold">${ame}</span>`
+                : `<span class="text-slate-300">0</span>`}
+            </td>
+          `;
+        }).join("");
+        grandTotalAME += rowAmeSum;
+
+        ameHtml += `
+          <tr class="hover:bg-emerald-50/40">
+            <td class="py-2.5 px-3 font-extrabold text-emerald-950 sticky left-0 bg-white">${commune}</td>
+            ${cells}
+            <td class="py-2.5 px-3 text-right font-black text-emerald-900 bg-emerald-100/60 text-sm">${rowAmeSum} AME</td>
+          </tr>
+        `;
+      });
+
+      ameHtml += `
+        </tbody>
+        <tfoot class="bg-emerald-950 text-white font-extrabold">
+          <tr>
+            <td class="py-3 px-3 sticky left-0 bg-emerald-950">TOTAL AME REQUIS</td>
+            ${DISCIPLINES.map(d => `<td class="py-3 px-2 text-center text-amber-300">${colTotalsAME[d]}</td>`).join("")}
+            <td class="py-3 px-3 text-right text-amber-300 text-sm">${grandTotalAME} AME</td>
+          </tr>
+        </tfoot>
+      `;
+      document.getElementById("table-communes-ame").innerHTML = ameHtml;
+
+      window.renderEtablissementsTable();
+      window.renderDashboard(grandTotalHeures, grandTotalAME, colTotalsAME, matrix);
+    };
+
+    window.renderEtablissementsTable = function() {
+      const filterCommune = document.getElementById("filter-commune-table").value;
+      const search = document.getElementById("search-ceg").value.toLowerCase().trim();
+
+      const filtered = REFERENTIEL.filter(item => {
+        const matchCommune = filterCommune === "ALL" || item.commune === filterCommune;
+        const matchText = item.etablissement.toLowerCase().includes(search) || item.commune.toLowerCase().includes(search);
+        return matchCommune && matchText;
+      });
+
+      let html = `
+        <thead class="bg-slate-800 text-white uppercase text-[11px] sticky top-0 z-20">
+          <tr>
+            <th class="py-3 px-3">Commune</th>
+            <th class="py-3 px-3">Établissement</th>
+            ${DISCIPLINES.map(d => `<th class="py-3 px-1.5 text-center">${d}</th>`).join("")}
+            <th class="py-3 px-3 text-right bg-slate-900 text-amber-300">Total</th>
+            <th class="py-3 px-3">Signataire</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+      `;
+
+      filtered.forEach(item => {
+        const rec = window.appData[window.slugifyId(item.commune, item.etablissement)];
+        const h = rec && rec.heures ? rec.heures : {};
+        const total = DISCIPLINES.reduce((s, d) => s + (Number(h[d]) || 0), 0);
+
+        html += `
+          <tr class="hover:bg-slate-50 ${rec ? '' : 'bg-slate-50/40'}">
+            <td class="py-2 px-3 font-bold text-slate-600 whitespace-nowrap">${item.commune}</td>
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
+              ${item.etablissement}
+              ${rec
+                ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Reçu</span>'
+                : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">En attente</span>'}
+            </td>
+            ${DISCIPLINES.map(d => {
+              const v = Number(h[d]) || 0;
+              return `<td class="py-2 px-1.5 text-center ${v > 0 ? 'font-bold text-slate-900' : 'text-slate-300'}">${v}</td>`;
+            }).join("")}
+            <td class="py-2 px-3 text-right font-extrabold ${total > 0 ? 'text-emerald-700' : 'text-slate-400'}">${total} h</td>
+            <td class="py-2 px-3 text-[11px] text-slate-500 whitespace-nowrap">${rec && rec.signataire ? rec.signataire : '-'}</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody>`;
+      document.getElementById("table-etablissements-detail").innerHTML = html;
+    };
+
+    window.renderDashboard = function(totalHeures, totalAME, colTotalsAME, matrix) {
+      const nbSaisis = REFERENTIEL.filter(r => window.appData[window.slugifyId(r.commune, r.etablissement)]).length;
+      const tauxSaisie = Math.round((nbSaisis / REFERENTIEL.length) * 100);
+
+      let topDisc = "Aucune";
+      let maxAme = 0;
+      DISCIPLINES.forEach(d => {
+        if (colTotalsAME[d] > maxAme) {
+          maxAme = colTotalsAME[d];
+          topDisc = d;
+        }
+      });
+
+      document.getElementById("dashboard-kpis").innerHTML = `
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase text-slate-400">Heures Non Couvertes</p>
+          <p class="text-3xl font-black text-slate-900 mt-1">${totalHeures} <span class="text-sm font-bold text-slate-500">h</span></p>
+          <p class="text-xs text-emerald-700 font-medium mt-2">Cumul synchronisé</p>
+        </div>
+        <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow-sm">
+          <p class="text-xs font-bold uppercase text-emerald-300">Besoin Total en AME</p>
+          <p class="text-3xl font-black text-amber-300 mt-1">${totalAME} <span class="text-sm font-bold text-white">AME</span></p>
+          <p class="text-xs text-emerald-200 mt-2">Base : 24 heures / AME</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase text-slate-400">Remontées Terrains</p>
+          <p class="text-3xl font-black text-slate-900 mt-1">${nbSaisis} <span class="text-sm font-bold text-slate-500">/ 62 CEG</span></p>
+          <p class="text-xs text-slate-500 mt-2">Taux de participation : <strong>${tauxSaisie}%</strong></p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase text-slate-400">Discipline Prioritaire</p>
+          <p class="text-3xl font-black text-amber-600 mt-1">${topDisc}</p>
+          <p class="text-xs text-slate-500 mt-2">${maxAme} AME nécessaires</p>
+        </div>
+      `;
+
+      const sortedDisc = [...DISCIPLINES].sort((a, b) => colTotalsAME[b] - colTotalsAME[a]);
+      const peakAme = Math.max(1, colTotalsAME[sortedDisc[0]]);
+
+      document.getElementById("chart-disciplines").innerHTML = sortedDisc.map(d => {
+        const val = colTotalsAME[d];
+        const w = Math.round((val / peakAme) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">${d}</span>
+              <span class="text-emerald-800">${val} AME</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-emerald-600 h-2.5 rounded-full" style="width: ${w}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("chart-communes").innerHTML = COMMUNES.map(c => {
+        const cHeures = DISCIPLINES.reduce((s, d) => s + matrix[c][d], 0);
+        const cAme = DISCIPLINES.reduce((s, d) => s + window.computeAME(matrix[c][d]), 0);
+        const totalCeg = REFERENTIEL.filter(r => r.commune === c).length;
+        const doneCeg = REFERENTIEL.filter(r => r.commune === c && window.appData[window.slugifyId(c, r.etablissement)]).length;
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">${c}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${doneCeg}/${totalCeg} CEG transmis • <strong>${cHeures} heures</strong></p>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-black text-sm">${cAme} AME</span>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.switchTab = function(tabName) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(el => {
+        el.classList.remove("tab-active");
+        el.classList.add("font-medium");
+      });
+      document.getElementById(`view-${tabName}`).classList.remove("hidden");
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add("tab-active");
+      activeBtn.classList.remove("font-medium");
+      if (tabName !== "saisie") window.renderAllTables();
+    };
+
+    window.exportCSV = function() {
+      const matrix = window.getCommuneAggregates();
+      const quota = parseFloat(document.getElementById("quota-ame").value) || 24;
+      let csv = "\uFEFF";
+
+      csv += "BESOINS EN AME PAR COMMUNE ET PAR DISCIPLINE (BASE " + quota + "H / AME)\n";
+      csv += ["COMMUNE", ...DISCIPLINES, "TOTAL AME"].join(";") + "\n";
+      COMMUNES.forEach(c => {
+        let sumAme = 0;
+        const row = DISCIPLINES.map(d => {
+          const ame = window.computeAME(matrix[c][d]);
+          sumAme += ame;
+          return ame;
+        });
+        csv += [c, ...row, sumAme].join(";") + "\n";
+      });
+
+      csv += "\nTOTAL DES HEURES NON COUVERTES PAR COMMUNE\n";
+      csv += ["COMMUNE", ...DISCIPLINES, "TOTAL HEURES"].join(";") + "\n";
+      COMMUNES.forEach(c => {
+        let sumH = 0;
+        const row = DISCIPLINES.map(d => {
+          const h = matrix[c][d];
+          sumH += h;
+          return h;
+        });
+        csv += [c, ...row, sumH].join(";") + "\n";
+      });
+
+      csv += "\nDETAIL PAR ETABLISSEMENT\n";
+      csv += ["COMMUNE", "ETABLISSEMENT", ...DISCIPLINES, "TOTAL HEURES", "SIGNATAIRE", "DATE"].join(";") + "\n";
+      REFERENTIEL.forEach(item => {
+        const rec = window.appData[window.slugifyId(item.commune, item.etablissement)];
+        const h = rec && rec.heures ? rec.heures : {};
+        let sum = 0;
+        const vals = DISCIPLINES.map(d => {
+          const v = Number(h[d]) || 0;
+          sum += v;
+          return v;
+        });
+        csv += [
+          item.commune,
+          `"${item.etablissement}"`,
+          ...vals,
+          sum,
+          `"${rec && rec.signataire ? rec.signataire : 'En attente'}"`,
+          `"${rec && rec.updatedAtText ? rec.updatedAtText : '-'}"`
+        ].join(";") + "\n";
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Compilation_Besoins_AME_24h_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.showToast("Fichier Excel (CSV) téléchargé !");
+    };
+
+    window.showToast = function(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      setTimeout(() => toast.classList.add("translate-y-24", "opacity-0"), 3500);
+    };
+
+    function initApp() {
+      setTimeout(() => window.dismissSplash(), 2200);
+
+      try {
+        const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (cached) window.appData = JSON.parse(cached);
+      } catch (e) {}
+
+      // Écouteurs d'événements garantis pour Commune & Établissement
+      const selCommune = document.getElementById("select-commune");
+      const selEtab = document.getElementById("select-etablissement");
+
+      if (selCommune) {
+        selCommune.addEventListener("change", window.onCommuneChange);
+      }
+      if (selEtab) {
+        selEtab.addEventListener("change", () => window.onEtablissementChange(true));
+      }
+
+      const grid = document.getElementById("disciplines-inputs-grid");
+      if (grid) {
+        grid.innerHTML = DISCIPLINES.map(disc => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 focus-within:border-emerald-600 focus-within:bg-emerald-50/30 transition">
+            <label for="input-${disc}" class="block text-xs font-extrabold tracking-wide text-slate-800 mb-1">${disc}</label>
+            <input
+              type="number"
+              inputmode="numeric"
+              id="input-${disc}"
+              min="0"
+              max="500"
+              step="1"
+              value="0"
+              onfocus="if(this.value==='0') this.value='';"
+              onblur="if(this.value==='') this.value='0'; window.updateLiveFormTotal();"
+              oninput="window.updateLiveFormTotal()"
+              class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-base font-extrabold text-emerald-900 focus:ring-2 focus:ring-emerald-600 outline-none"
+            />
+            <span class="block text-[10px] text-slate-400 mt-1">Heures non couvertes</span>
+          </div>
+        `).join("");
+      }
+
+      window.renderAllTables();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+
+  <!-- =================================================================== -->
+  <!-- CONNEXION CLOUD FIREBASE (PROJET : besoin-ame-plateau)              -->
+  <!-- =================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjPYyH0HG14NVBwbUqir0kKuun74mfuC0",
+      authDomain: "besoin-ame-plateau.firebaseapp.com",
+      projectId: "besoin-ame-plateau",
+      storageBucket: "besoin-ame-plateau.firebasestorage.app",
+      messagingSenderId: "612392390976",
+      appId: "1:612392390976:web:362805d2d9f14d9946aaa5"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      window.db = db;
+      window.firestoreFns = { doc, setDoc, onSnapshot, collection, serverTimestamp };
+      window.cloudReady = true;
+
+      window.updateSyncBadge("online", "Synchronisé en direct (Cloud)");
+
+      onSnapshot(collection(db, "besoins_etablissements"), (snapshot) => {
+        snapshot.forEach((docSnap) => {
+          window.appData[docSnap.id] = docSnap.data();
+        });
+        localStorage.setItem("besoins_enseignants_sync_v2", JSON.stringify(window.appData));
+        if (document.getElementById("select-etablissement").value) {
+          window.onEtablissementChange(false);
+        }
+        window.renderAllTables();
+      }, (error) => {
+        console.error("Erreur écoute Firestore :", error);
+        window.updateSyncBadge("error", "Hors-ligne (Vérifiez règles Firestore)");
+      });
+    } catch (err) {
+      console.error("Erreur Firebase :", err);
+      window.updateSyncBadge("error", "Erreur de connexion Cloud");
+    }
+  </script>
+</body>
+</html>
